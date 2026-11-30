@@ -47,7 +47,7 @@ export const products: Product[] = [
     care: 'Límpialo con un paño húmedo. El hormigón está sellado, pero irá cogiendo pátina con el uso.',
     shopifyId: null,
     paymentLink: null,
-    images: ['/images/hero-1.jpg'],
+    images: ['/images/ashtray-1.jpg', '/images/ashtray-2.jpg', '/images/ashtray-3.jpg', '/images/ashtray-4.jpg'],
   },
   {
     slug: 'twist-lamp', // TODO: confirm the name
