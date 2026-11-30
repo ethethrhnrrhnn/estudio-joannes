@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import Placeholder from '../../components/Placeholder.astro';
 import BuyButton from '../../components/BuyButton.astro';
 import { products, categories, formatPrice } from '../../data/products';
+import { site } from '../../data/shop';
 
 export function getStaticPaths() {
   return products.map((p) => ({ params: { slug: p.slug }, props: { product: p } }));
@@ -19,6 +20,7 @@ const others = products.filter((o) => o.slug !== p.slug);
     </nav>
     <div class:list={['product', { rich }]}>
       <div class="gallery">
+        {p.soldOut && <span class="tag">Agotado</span>}
         {p.images.length
           ? p.images.map((src, i) => <img src={src} alt={`${p.name}, vista ${i + 1}`} />)
           : <>
@@ -32,7 +34,9 @@ const others = products.filter((o) => o.slug !== p.slug);
         <p class="price">{formatPrice(p.price)}{p.price !== null && <small class="muted"> IVA incluido</small>}</p>
         <p>{p.summary}</p>
         <p class="finishes"><span class="muted">Acabados</span> {p.finishes.join(', ')}</p>
-        <BuyButton product={p} />
+        {p.soldOut
+          ? <div><button class="btn" disabled>Agotado</button><p class="muted soldnote">Esta tanda se ha agotado. <a class="u" href={`mailto:${site.email}?subject=${encodeURIComponent(p.name)}`}>Escríbenos</a> para avisarte de la siguiente.</p></div>
+          : <BuyButton product={p} />}
         {rich && (
           <ul class="perks">
             <li><strong>Hecho a mano en Madrid</strong><span class="muted">Cada pieza se produce en una tanda pequeña.</span></li>
@@ -82,7 +86,9 @@ const others = products.filter((o) => o.slug !== p.slug);
   .crumbs { font-size: var(--t-s); padding: 24px 0 28px; }
   .crumbs a:hover { color: var(--ink); text-decoration: underline; }
   .product { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(24px, 5vw, 80px); align-items: start; }
-  .gallery { display: grid; gap: 12px; }
+  .gallery { display: grid; gap: 12px; position: relative; }
+  .tag { position: absolute; top: 14px; left: 14px; z-index: 1; background: var(--ink); color: var(--paper); font-size: var(--t-s); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; padding: 5px 12px; }
+  .soldnote { margin-top: 14px; font-size: var(--t-s); }
   .gallery img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
   .info { position: sticky; top: 24px; }
   h1 { font-size: var(--t-xl); }

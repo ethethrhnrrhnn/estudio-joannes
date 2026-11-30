@@ -20,6 +20,7 @@ export type Product = {
   shopifyId: string | null;
   paymentLink: string | null; // Stripe Payment Link URL (https://buy.stripe.com/...), null until created
   images: string[];
+  soldOut?: boolean; // shows a SOLD OUT tag and disables buying
 };
 
 export const categories = [
@@ -48,6 +49,7 @@ export const products: Product[] = [
     shopifyId: null,
     paymentLink: null,
     images: ['/images/ashtray-1.jpg', '/images/ashtray-2.jpg', '/images/ashtray-3.jpg', '/images/ashtray-4.jpg'],
+    soldOut: true,
   },
   {
     slug: 'twist-lamp', // TODO: confirm the name
