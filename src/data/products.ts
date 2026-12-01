@@ -90,6 +90,24 @@ export const products: Product[] = [
     orderByEmail: true,
     images: ['/images/twist-lamp-black-1.jpg', '/images/twist-lamp-black-2.jpg', '/images/twist-lamp-black-3.jpg'],
   },
+  {
+    slug: 'wave-lamp', // TODO: confirm the name
+    name: 'Lámpara Wave',
+    category: 'lamps',
+    price: null, // TODO: set the price
+    material: 'Impresa en 3D', // TODO: confirm material
+    dimensions: 'Ø 000 × 000 mm', // TODO: real dimensions
+    finishes: ['Amarillo'], // TODO: confirm finishes
+    summary: 'Una lámpara de mesa esférica con costillas onduladas. La luz cálida se filtra por la superficie impresa.',
+    description: [
+      'Una forma redonda recorrida por ondas que parecen moverse cuando la luz se enciende.',
+      'Se imprime capa a capa, y las finas estrías de la impresión forman parte de la superficie.',
+    ],
+    care: 'Límpiala con un paño seco o ligeramente húmedo. Mantenla alejada del calor directo.',
+    shopifyId: null,
+    paymentLink: null,
+    images: ['/images/wave-lamp-1.jpg'],
+  },
 ];
 
 export const formatPrice = (p: number | null) =>
