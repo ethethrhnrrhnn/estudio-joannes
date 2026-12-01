@@ -24,5 +24,5 @@ Shop site for Dripsquare (the studio's name; the domain is still estudiojoannes.
 ## Open items
 - Real ashtray price, dimensions, weight and photos
 - Shopify store not created yet: needs domain + Storefront token in `shop.ts` and product ID
-- hola@estudiojoannes.com inbox not set up; Instagram handle missing
+- site.email is currently a personal Gmail (hola@estudiojoannes.com was never set up); Instagram handle missing
 - Possible Spanish version of the site

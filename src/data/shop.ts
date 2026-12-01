@@ -13,6 +13,6 @@ export const shopReady = () => Boolean(shopify.domain && shopify.storefrontAcces
 export const site = {
   name: 'Dripsquare',
   city: 'Madrid',
-  email: 'hola@estudiojoannes.com', // set up this inbox on estudiojoannes.com
+  email: 'nico.gil.arboli@gmail.com', // orders and contact; swap for a studio inbox when one exists
   instagram: 'https://instagram.com/', // TODO: handle
 };
