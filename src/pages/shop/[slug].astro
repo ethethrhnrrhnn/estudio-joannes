@@ -19,21 +19,39 @@ const others = products.filter((o) => o.slug !== p.slug);
       <a href="/shop">Tienda</a> / <a href={`/shop#${p.category}`}>{cat?.name}</a> / <span aria-current="page">{p.name}</span>
     </nav>
     <div class:list={['product', { rich }]}>
-      <div class="gallery">
-        {p.soldOut && <span class="tag">Agotado</span>}
-        {p.images.length
-          ? p.images.map((src, i) => <img src={src} alt={`${p.name}, vista ${i + 1}`} />)
-          : <>
-              <Placeholder label="Foto próximamente" />
-              <Placeholder label="Foto próximamente" tone="basalt" />
-            </>}
-      </div>
+      {p.variants?.length
+        ? p.variants.map((v, vi) => (
+            <div class="gallery" data-variant={vi} hidden={vi > 0}>
+              {p.soldOut && <span class="tag">Agotado</span>}
+              {v.images.map((src, i) => <img src={src} alt={`${p.name}, ${v.name.toLowerCase()}, vista ${i + 1}`} />)}
+            </div>
+          ))
+        : (
+          <div class="gallery">
+            {p.soldOut && <span class="tag">Agotado</span>}
+            {p.images.length
+              ? p.images.map((src, i) => <img src={src} alt={`${p.name}, vista ${i + 1}`} />)
+              : <>
+                  <Placeholder label="Foto próximamente" />
+                  <Placeholder label="Foto próximamente" tone="basalt" />
+                </>}
+          </div>
+        )}
       <div class="info">
         <h1>{p.name}</h1>
         <p class="muted">{p.material}</p>
         <p class="price">{formatPrice(p.price)}{p.price !== null && <small class="muted"> IVA incluido</small>}</p>
         <p>{p.summary}</p>
-        <p class="finishes"><span class="muted">Acabados</span> {p.finishes.join(', ')}</p>
+        {p.variants && p.variants.length > 1
+          ? (
+            <div class="variants" role="group" aria-label="Base">
+              <span class="muted">Base</span>
+              {p.variants.map((v, vi) => (
+                <button type="button" class="vbtn" data-pick={vi} aria-pressed={vi === 0 ? 'true' : 'false'}>{v.name.replace('Base ', '')}</button>
+              ))}
+            </div>
+          )
+          : <p class="finishes"><span class="muted">Acabados</span> {p.finishes.join(', ')}</p>}
         {p.soldOut
           ? <div><button class="btn" disabled>Agotado</button><p class="muted soldnote">Esta tanda se ha agotado. <a class="u" href={`mailto:${site.email}?subject=${encodeURIComponent(p.name)}`}>Escríbenos</a> para avisarte de la siguiente.</p></div>
           : <BuyButton product={p} />}
@@ -82,6 +100,16 @@ const others = products.filter((o) => o.slug !== p.slug);
   </div>
 </Base>
 
+<script>
+  // Swaps the photo set when a variant (e.g. base colour) is picked.
+  const btns = document.querySelectorAll<HTMLButtonElement>('[data-pick]');
+  const sets = document.querySelectorAll<HTMLElement>('[data-variant]');
+  btns.forEach((b) => b.addEventListener('click', () => {
+    btns.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    sets.forEach((g) => { g.hidden = g.dataset.variant !== b.dataset.pick; });
+  }));
+</script>
+
 <style>
   .crumbs { font-size: var(--t-s); padding: 24px 0 28px; }
   .crumbs a:hover { color: var(--ink); text-decoration: underline; }
@@ -94,6 +122,12 @@ const others = products.filter((o) => o.slug !== p.slug);
   h1 { font-size: var(--t-xl); }
   .info > .muted { margin: 4px 0 0; }
   .price { font-size: var(--t-l); margin: 20px 0; }
+  .gallery[hidden] { display: none; }
+  .variants { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; font-size: var(--t-s); }
+  .variants .muted { margin-right: 4px; }
+  .vbtn { text-transform: capitalize; font: inherit; padding: 6px 14px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
+  .vbtn:hover { border-color: var(--ink); }
+  .vbtn[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
   .finishes { font-size: var(--t-s); margin-bottom: 24px; }
   .finishes .muted { margin-right: 8px; }
   dl { margin: 36px 0 0; border-top: 1px solid var(--ink); }
@@ -110,8 +144,8 @@ const others = products.filter((o) => o.slug !== p.slug);
   .rich { grid-template-columns: 2fr 1fr; }
   .rich .gallery { grid-template-columns: 1fr 1fr; gap: 8px; }
   .rich .gallery img { aspect-ratio: 1 / 1; }
-  .rich .gallery img:first-child { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
-  .rich .gallery img:last-child:nth-child(even) { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
+  .rich .gallery img:first-of-type { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
+  .rich .gallery img:last-of-type:nth-of-type(even) { grid-column: 1 / -1; aspect-ratio: 4 / 3; }
   .rich h1 { font-size: var(--t-l); font-weight: 500; }
   .rich .price { font-size: var(--t-xl); margin: 16px 0; }
   .perks { list-style: none; margin: 28px 0 0; padding: 0; border-top: 1px solid var(--line); }

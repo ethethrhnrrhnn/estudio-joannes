@@ -20,6 +20,7 @@ export type Product = {
   shopifyId: string | null;
   paymentLink: string | null; // Stripe Payment Link URL (https://buy.stripe.com/...), null until created
   images: string[];
+  variants?: { name: string; images: string[] }[]; // optional versions (e.g. base colour); the first is the default
   soldOut?: boolean; // shows a SOLD OUT tag and disables buying
 };
 
@@ -68,6 +69,10 @@ export const products: Product[] = [
     shopifyId: null,
     paymentLink: null,
     images: ['/images/twist-lamp-1.jpg', '/images/twist-lamp-3.jpg', '/images/twist-lamp-4.jpg', '/images/twist-lamp-5.jpg'],
+    variants: [
+      { name: 'Base blanca', images: ['/images/twist-lamp-1.jpg', '/images/twist-lamp-3.jpg', '/images/twist-lamp-4.jpg', '/images/twist-lamp-5.jpg'] },
+      { name: 'Base negra', images: ['/images/twist-lamp-black-1.jpg', '/images/twist-lamp-black-2.jpg', '/images/twist-lamp-black-3.jpg'] },
+    ],
   },
 ];
 
