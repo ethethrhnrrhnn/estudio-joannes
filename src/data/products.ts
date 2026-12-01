@@ -21,6 +21,7 @@ export type Product = {
   paymentLink: string | null; // Stripe Payment Link URL (https://buy.stripe.com/...), null until created
   images: string[];
   variants?: { name: string; images: string[]; onSale?: boolean }[]; // optional versions (e.g. base colour); the first is the default
+  orderByEmail?: boolean; // no checkout yet: the buy button opens a pre-filled email
   soldOut?: boolean; // shows a SOLD OUT tag and disables buying
 };
 
@@ -69,10 +70,25 @@ export const products: Product[] = [
     shopifyId: null,
     paymentLink: null,
     images: ['/images/twist-lamp-1.jpg', '/images/twist-lamp-3.jpg', '/images/twist-lamp-4.jpg', '/images/twist-lamp-5.jpg'],
-    variants: [
-      { name: 'Base blanca', images: ['/images/twist-lamp-1.jpg', '/images/twist-lamp-3.jpg', '/images/twist-lamp-4.jpg', '/images/twist-lamp-5.jpg'] },
-      { name: 'Base negra', images: ['/images/twist-lamp-black-1.jpg', '/images/twist-lamp-black-2.jpg', '/images/twist-lamp-black-3.jpg'], onSale: true },
+  },
+  {
+    slug: 'twist-lamp-red',
+    name: 'Lámpara Twist, luz roja',
+    category: 'lamps',
+    price: 76,
+    material: 'Impresa en 3D', // TODO: confirm material
+    dimensions: 'Ø 000 × 000 mm', // TODO: real dimensions
+    finishes: ['Base negra', 'Luz roja'], // TODO: confirm
+    summary: 'La Twist con base negra y una luz roja que tiñe las paredes impresas.',
+    description: [
+      'La misma carcasa retorcida, con base negra. La luz roja resalta cada estría de la impresión.',
+      'Se imprime capa a capa, y las finas estrías forman parte de la superficie.',
     ],
+    care: 'Límpiala con un paño seco o ligeramente húmedo. Mantenla alejada del calor directo.',
+    shopifyId: null,
+    paymentLink: null,
+    orderByEmail: true,
+    images: ['/images/twist-lamp-black-1.jpg', '/images/twist-lamp-black-2.jpg', '/images/twist-lamp-black-3.jpg'],
   },
 ];
 

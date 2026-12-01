@@ -12,8 +12,8 @@ const { product: p } = Astro.props;
 const cat = categories.find((c) => c.slug === p.category);
 const rich = p.images.length > 1; // multi-photo products get the marketplace-style layout
 const orderLink = (v: { name: string }) => {
-  const subject = `Pedido: ${p.name}, ${v.name.toLowerCase()}`;
-  const body = `Hola, quiero pedir una ${p.name} (${v.name.toLowerCase()}) a ${formatPrice(p.price)}.\n\nNombre:\nDirección de envío:\nTeléfono:`;
+  const subject = `Pedido: ${v.name}`;
+  const body = `Hola, quiero pedir una ${v.name} a ${formatPrice(p.price)}.\n\nNombre:\nDirección de envío:\nTeléfono:`;
   return `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 };
 const others = products.filter((o) => o.slug !== p.slug);
@@ -59,17 +59,11 @@ const others = products.filter((o) => o.slug !== p.slug);
           : <p class="finishes"><span class="muted">Acabados</span> {p.finishes.join(', ')}</p>}
         {p.soldOut
           ? <div><button class="btn" disabled>Agotado</button><p class="muted soldnote">Esta tanda se ha agotado. <a class="u" href={`mailto:${site.email}?subject=${encodeURIComponent(p.name)}`}>Escríbenos</a> para avisarte de la siguiente.</p></div>
-          : p.variants?.some((v) => v.onSale)
-            ? p.variants.map((v, vi) => (
-                <div data-variant-buy={vi} hidden={vi > 0}>
-                  {v.onSale
-                    ? <>
-                        <a class="btn" href={orderLink(v)}>Pedir por correo</a>
-                        <p class="muted soldnote">Te respondemos con el plazo de entrega, el envío y cómo pagar.</p>
-                      </>
-                    : <BuyButton product={p} />}
-                </div>
-              ))
+          : p.orderByEmail
+            ? <div>
+                <a class="btn" href={orderLink(p)}>Pedir por correo</a>
+                <p class="muted soldnote">Te respondemos con el plazo de entrega, el envío y cómo pagar.</p>
+              </div>
             : <BuyButton product={p} />}
         {rich && (
           <ul class="perks">
