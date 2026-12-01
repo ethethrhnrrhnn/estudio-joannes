@@ -11,6 +11,11 @@ export function getStaticPaths() {
 const { product: p } = Astro.props;
 const cat = categories.find((c) => c.slug === p.category);
 const rich = p.images.length > 1; // multi-photo products get the marketplace-style layout
+const orderLink = (v: { name: string }) => {
+  const subject = `Pedido: ${p.name}, ${v.name.toLowerCase()}`;
+  const body = `Hola, quiero pedir una ${p.name} (${v.name.toLowerCase()}) a ${formatPrice(p.price)}.\n\nNombre:\nDirección de envío:\nTeléfono:`;
+  return `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+};
 const others = products.filter((o) => o.slug !== p.slug);
 ---
 <Base title={p.name} description={p.summary}>
@@ -54,7 +59,18 @@ const others = products.filter((o) => o.slug !== p.slug);
           : <p class="finishes"><span class="muted">Acabados</span> {p.finishes.join(', ')}</p>}
         {p.soldOut
           ? <div><button class="btn" disabled>Agotado</button><p class="muted soldnote">Esta tanda se ha agotado. <a class="u" href={`mailto:${site.email}?subject=${encodeURIComponent(p.name)}`}>Escríbenos</a> para avisarte de la siguiente.</p></div>
-          : <BuyButton product={p} />}
+          : p.variants?.some((v) => v.onSale)
+            ? p.variants.map((v, vi) => (
+                <div data-variant-buy={vi} hidden={vi > 0}>
+                  {v.onSale
+                    ? <>
+                        <a class="btn" href={orderLink(v)}>Pedir por correo</a>
+                        <p class="muted soldnote">Te respondemos con el plazo de entrega, el envío y cómo pagar.</p>
+                      </>
+                    : <BuyButton product={p} />}
+                </div>
+              ))
+            : <BuyButton product={p} />}
         {rich && (
           <ul class="perks">
             <li><strong>Hecho a mano en Madrid</strong><span class="muted">Cada pieza se produce en una tanda pequeña.</span></li>
@@ -104,9 +120,11 @@ const others = products.filter((o) => o.slug !== p.slug);
   // Swaps the photo set when a variant (e.g. base colour) is picked.
   const btns = document.querySelectorAll<HTMLButtonElement>('[data-pick]');
   const sets = document.querySelectorAll<HTMLElement>('[data-variant]');
+  const buys = document.querySelectorAll<HTMLElement>('[data-variant-buy]');
   btns.forEach((b) => b.addEventListener('click', () => {
     btns.forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
     sets.forEach((g) => { g.hidden = g.dataset.variant !== b.dataset.pick; });
+    buys.forEach((g) => { g.hidden = g.dataset.variantBuy !== b.dataset.pick; });
   }));
 </script>
 
@@ -122,7 +140,7 @@ const others = products.filter((o) => o.slug !== p.slug);
   h1 { font-size: var(--t-xl); }
   .info > .muted { margin: 4px 0 0; }
   .price { font-size: var(--t-l); margin: 20px 0; }
-  .gallery[hidden] { display: none; }
+  .gallery[hidden], [data-variant-buy][hidden] { display: none; }
   .variants { display: flex; align-items: center; gap: 8px; margin-bottom: 24px; font-size: var(--t-s); }
   .variants .muted { margin-right: 4px; }
   .vbtn { text-transform: capitalize; font: inherit; padding: 6px 14px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
